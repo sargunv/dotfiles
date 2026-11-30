@@ -37,6 +37,10 @@ DIRTY. Don't rebase only because the default branch moved or touched the PR's
 files, since each rebase reruns CI. This replaces `babysit-pr`'s rule against
 merging after base commits touch the PR's files.
 
+A merge gate's "review bots have finished" means that no bot review is still
+running. Each bot decides which pushes need a review, so a head it skipped isn't
+pending. Never ask a bot for a review, such as with `@codex review`.
+
 `babysit-pr` authorizes replies only to review bots such as Codex, Greptile,
 Copilot and CodeRabbit, never to comments or reviews from real users.
 
