@@ -32,9 +32,10 @@ Say what the diff, its doc comments, and CI can't:
 - Rewrite both when review changes the scope.
 
 A merge gate's "up to date with the default branch", as in `full-send` and
-`full-stop`, means that GitHub doesn't report the PR as BEHIND or DIRTY and that
-no base commit since the last green run touches the PR's files. Don't rebase
-only because the default branch moved, since each rebase reruns CI.
+`full-stop`, means that GitHub reports the PR as mergeable and not BEHIND or
+DIRTY. Don't rebase only because the default branch moved or touched the PR's
+files, since each rebase reruns CI. This replaces `babysit-pr`'s rule against
+merging after base commits touch the PR's files.
 
 `babysit-pr` authorizes replies only to review bots such as Codex, Greptile,
 Copilot and CodeRabbit, never to comments or reviews from real users.
