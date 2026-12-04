@@ -24,19 +24,9 @@ Types from the tRPC router — no OpenAPI codegen. See
 
 ## React UI
 
-Vite + vite-plus, Tailwind v4, daisyUI v5, TanStack Router, TanStack Query,
-valibot, Radix UI. Format HTML/Vue/Svelte/Astro with dprint's
+Vite + vite-plus, Tailwind v4, unstyled Radix UI primitives, TanStack Router,
+TanStack Query, valibot. Format HTML/Vue/Svelte/Astro with dprint's
 `g-plane/markup_fmt` plugin.
-
-```css
-@import "tailwindcss";
-@plugin "daisyui" {
-  themes:
-    light --default,
-    dark --prefersdark;
-  root: ":root";
-}
-```
 
 ```
 src/ui/          # primitives
