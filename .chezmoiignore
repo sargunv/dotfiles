@@ -25,7 +25,13 @@ dprint.jsonc
 .chezmoiscripts/linux/05-install-dnf-packages.sh
 {{ end }}
 
-{{ if or (ne .chezmoi.os "linux") (not (has .chezmoi.osRelease.id (list "debian" "ubuntu"))) }}
+{{ $debianLike := false }}
+{{ if eq .chezmoi.os "linux" }}
+{{   range prepend (splitList " " (get .chezmoi.osRelease "idLike")) .chezmoi.osRelease.id }}
+{{     if has . (list "debian" "ubuntu") }}{{ $debianLike = true }}{{ end }}
+{{   end }}
+{{ end }}
+{{ if not $debianLike }}
 .chezmoiscripts/linux/05-install-apt-packages.sh
 {{ end }}
 

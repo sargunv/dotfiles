@@ -36,7 +36,13 @@ function run(command, args, options = {}) {
   return result.stdout.trim();
 }
 
-function chezmoi(os, args, input = "", distribution = "ubuntu") {
+function chezmoi(
+  os,
+  args,
+  input = "",
+  distribution = "ubuntu",
+  idLike = undefined,
+) {
   return run(
     process.env.CHEZMOI || "chezmoi",
     [
@@ -57,7 +63,7 @@ function chezmoi(os, args, input = "", distribution = "ubuntu") {
           arch: "arm64",
           homeDir: home,
           uid: "1000",
-          osRelease: { id: os === "linux" ? distribution : "" },
+          osRelease: os === "linux" ? { id: distribution, idLike } : { id: "" },
         },
       }),
       ...args,
@@ -224,6 +230,18 @@ test("Fedora selects dnf instead of apt", () => {
   );
   assert.match(managed, /install-dnf-packages/);
   assert.doesNotMatch(managed, /install-apt-packages/);
+});
+
+test("Ubuntu derivatives select apt through ID_LIKE", () => {
+  const managed = chezmoi(
+    "linux",
+    ["managed", "--exclude", "externals"],
+    "",
+    "linuxmint",
+    "ubuntu debian",
+  );
+  assert.match(managed, /install-apt-packages/);
+  assert.doesNotMatch(managed, /install-dnf-packages/);
 });
 
 test("agent module imports load through escaped file URLs", async () => {
