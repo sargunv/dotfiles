@@ -78,10 +78,22 @@ try {
     @{ Name = 'claude'; Url = 'https://claude.ai/install.ps1' }
     @{ Name = 'codex'; Url = 'https://chatgpt.com/codex/install.ps1' }
     @{ Name = 'opencode'; Url = 'https://opencode.ai/v2/install'; Bash = $true }
-    @{ Name = 'pi'; Url = 'https://pi.dev/install.ps1' }
     @{ Name = 'omp'; Url = 'https://omp.sh/install.ps1'; Arguments = @('-Binary') }
     @{ Name = 'grok'; Url = 'https://x.ai/cli/install.ps1' }
   )
+
+  if (Get-Command pi -ErrorAction SilentlyContinue) {
+    try {
+      Write-Host 'Updating pi (pi update)...'
+      & pi update
+      if ($LASTEXITCODE -ne 0) { throw "pi update exited with $LASTEXITCODE." }
+    } catch {
+      Write-Warning "pi: $_"
+      $failures += 'pi'
+    }
+  } else {
+    $installers += @{ Name = 'pi'; Url = 'https://pi.dev/install.ps1'; RedirectInput = $true }
+  }
 
   foreach ($installer in $installers) {
     try {
@@ -95,7 +107,12 @@ try {
         & $gitBash ($script.Replace('\', '/')) --no-modify-path
       } else {
         $installerArguments = @($installer.Arguments | Where-Object { $_ })
-        & pwsh -NoProfile -File $script @installerArguments
+        if ($installer.RedirectInput) {
+          # pi's installer checks [Console]::IsInputRedirected and has no -Yes switch.
+          '' | & pwsh -NoProfile -File $script @installerArguments
+        } else {
+          & pwsh -NoProfile -File $script @installerArguments
+        }
       }
       if ($LASTEXITCODE -ne 0) { throw "Installer exited with $LASTEXITCODE." }
     } catch {
