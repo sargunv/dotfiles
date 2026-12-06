@@ -30,6 +30,10 @@ ssh_authorized_keys:
     ssh-ed25519
     AAAAC3NzaC1lZDI1NTE5AAAAIK6UyAvmTZYFYLO1+d1HpCqg0V58cpL++252r2r0FfWR
     sargunv@optiplex
+  fw-laptop-ed25519: >-
+    ssh-ed25519
+    AAAAC3NzaC1lZDI1NTE5AAAAIMIqlzitDYsyag/uKp3S6KbunxBp2gnxHfCbMN374WSo
+    sargunv@fw-laptop
   sargunv-surface-ed25519: >-
     ssh-ed25519
     AAAAC3NzaC1lZDI1NTE5AAAAIAAa6toZmCCLEJAETQZob07dQMXx/7baXDvo9tTEFggu
