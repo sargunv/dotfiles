@@ -48,6 +48,22 @@ prune_aged_worktrees() {
   done
 }
 
+install_pi() (
+  pi_script="$(mktemp)"
+  trap 'rm -f "$pi_script"' EXIT
+  curl -fsSL https://pi.dev/install.sh -o "$pi_script"
+  # pi's installer reads directly from /dev/tty when a controlling terminal
+  # exists and has no --yes flag; run in a detached session so it takes its
+  # non-interactive default path.
+  if command -v setsid >/dev/null 2>&1; then
+    setsid sh "$pi_script" </dev/null
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import subprocess, sys; raise SystemExit(subprocess.run(["sh", sys.argv[1]], stdin=subprocess.DEVNULL, start_new_session=True).returncode)' "$pi_script"
+  else
+    sh "$pi_script" </dev/null
+  fi
+)
+
 {
   echo "--- $(date -u +"%Y-%m-%dT%H:%M:%SZ") update-agents start ---"
   # Mise manages dev tools only; the agents below install via official curl installers.
@@ -63,7 +79,11 @@ prune_aged_worktrees() {
   echo "Updating claude (curl installer)..."; curl -fsSL https://claude.ai/install.sh | bash 2>&1 || echo "claude install failed: $?" >&2
   echo "Updating codex (curl installer)..."; curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh 2>&1 || echo "codex install failed: $?" >&2
   echo "Updating opencode (curl installer)..."; curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path 2>&1 || echo "opencode install failed: $?" >&2
-  echo "Updating pi (curl installer)..."; curl -fsSL https://pi.dev/install.sh | sh 2>&1 || echo "pi install failed: $?" >&2
+  if command -v pi >/dev/null 2>&1; then
+    echo "Updating pi (pi update)..."; pi update 2>&1 || echo "pi update failed: $?" >&2
+  else
+    echo "Installing pi (curl installer)..."; install_pi 2>&1 || echo "pi install failed: $?" >&2
+  fi
   echo "Updating omp (curl installer)..."; curl -fsSL https://omp.sh/install | sh -s -- --binary 2>&1 || echo "omp install failed: $?" >&2
   # An unrecognized SHELL stops Grok's installer from editing ~/.zshrc or ~/.bashrc.
   echo "Updating grok (curl installer)..."; curl -fsSL https://x.ai/cli/install.sh | SHELL=/bin/sh bash 2>&1 || echo "grok install failed: $?" >&2
