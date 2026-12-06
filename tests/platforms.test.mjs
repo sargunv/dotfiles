@@ -148,6 +148,10 @@ for (const os of ["windows", "darwin", "linux"]) {
       os === "linux",
     );
     assert.ok(!scripts.some((path) => path.includes("install-dnf-packages")));
+    assert.equal(
+      scripts.includes(".chezmoiscripts/20-install-agents.sh"),
+      os !== "windows",
+    );
 
     const externals = parse(
       render(".chezmoiexternal.toml.tmpl", os),

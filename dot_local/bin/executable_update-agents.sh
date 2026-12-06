@@ -1,6 +1,13 @@
 #!/bin/sh
 set -eu
 
+# --install-only installs the agents without upgrading mise or pruning storage,
+# for chezmoi's first apply.
+install_only=0
+if [ "${1:-}" = "--install-only" ]; then
+  install_only=1
+fi
+
 # Explicit PATH for launchd/systemd which don't inherit interactive shell PATH.
 # Includes: chezmoi-managed bins, mise shims, opencode, homebrew, system.
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$HOME/.opencode/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
@@ -45,7 +52,7 @@ prune_aged_worktrees() {
   echo "--- $(date -u +"%Y-%m-%dT%H:%M:%SZ") update-agents start ---"
   # Mise manages dev tools only; the agents below install via official curl installers.
   # Run mise from $HOME with experimental flag to avoid scanning other worktrees with broken mise.toml
-  if command -v mise >/dev/null 2>&1; then
+  if [ "$install_only" -eq 0 ] && command -v mise >/dev/null 2>&1; then
     echo "Updating mise and mise-managed tools..."
     (cd "$HOME" && MISE_EXPERIMENTAL=1 mise self-update --yes 2>&1) || echo "mise self-update failed: $?" >&2
     (cd "$HOME" && MISE_EXPERIMENTAL=1 mise upgrade --yes 2>&1) || echo "mise upgrade failed: $?" >&2
@@ -61,6 +68,11 @@ prune_aged_worktrees() {
   # An unrecognized SHELL stops Grok's installer from editing ~/.zshrc or ~/.bashrc.
   echo "Updating grok (curl installer)..."; curl -fsSL https://x.ai/cli/install.sh | SHELL=/bin/sh bash 2>&1 || echo "grok install failed: $?" >&2
   echo "Updating workflow-cli (git checkout)..."; git -C "$HOME/.local/share/workflow-cli" pull --ff-only --quiet 2>&1 || echo "workflow-cli update failed: $?" >&2
+
+  if [ "$install_only" -eq 1 ]; then
+    echo "--- $(date -u +"%Y-%m-%dT%H:%M:%SZ") update-agents done (install only) ---"
+    exit 0
+  fi
 
   # Light daily storage pruning: aged T3 worktrees (>3d, including dirty ones), Cargo targets (>2d), and T3 cache tmp.
   prune_aged_worktrees "$HOME/.t3/worktrees"

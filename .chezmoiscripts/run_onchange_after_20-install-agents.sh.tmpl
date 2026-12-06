@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+# Reruns when the agent installer changes: {{ include "dot_local/bin/executable_update-agents.sh" | sha256sum }}
+
+echo "Installing coding agents; log: ${XDG_STATE_HOME:-$HOME/.local/state}/update-agents.log"
+"$HOME/.local/bin/update-agents.sh" --install-only
