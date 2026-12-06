@@ -32,6 +32,20 @@ They use the provider's normal authentication, such as your existing ChatGPT or
 Claude login. Arguments pass through to the CLI. Regular `codex` and `claude`
 launches keep using the gateway.
 
+## Age key
+
+Projects that keep secrets in `fnox.toml` encrypt them to one age key. Copy its
+identity to each machine; chezmoi does not manage it. fnox reads it from
+`~/.config/fnox/age.txt`:
+
+```sh
+install -d -m 700 ~/.config/fnox
+scp <existing-machine>:.config/fnox/age.txt ~/.config/fnox/age.txt
+chmod 600 ~/.config/fnox/age.txt
+```
+
+On Windows, fnox reads `%LOCALAPPDATA%\fnox\age.txt` instead.
+
 ## Git signing
 
 On macOS, commits and tags use `~/.ssh/commit_signing_key.pub`, backed by a
