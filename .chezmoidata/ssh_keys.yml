@@ -30,6 +30,10 @@ ssh_authorized_keys:
     ssh-ed25519
     AAAAC3NzaC1lZDI1NTE5AAAAIK6UyAvmTZYFYLO1+d1HpCqg0V58cpL++252r2r0FfWR
     sargunv@optiplex
+  fw-laptop-tpm: >-
+    ecdsa-sha2-nistp256
+    AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPte55ZWsJvbCcgXSD4CstNgSvfP1Utd2nQ+EI9BMxmRXgdY9FHJbv9l4rq3K8tWCpftw9axkH2rcxjH/dGtGM0=
+    sargunv@fw-laptop
   fw-laptop-ed25519: >-
     ssh-ed25519
     AAAAC3NzaC1lZDI1NTE5AAAAIMIqlzitDYsyag/uKp3S6KbunxBp2gnxHfCbMN374WSo
@@ -73,6 +77,10 @@ ssh_public_keys:
     ecdsa-sha2-nistp256
     AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBA9vKKsPQbJ14ton7P5xQNmPet2YbcaDq4K1RvNoVgmrhyILHBy2Jg9hMjwc6DvofTJHg+DKAglDxxXtQXi3Doc=
     sargunv-bot@optiplex
+  fw-laptop-tpm: >-
+    ecdsa-sha2-nistp256
+    AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPte55ZWsJvbCcgXSD4CstNgSvfP1Utd2nQ+EI9BMxmRXgdY9FHJbv9l4rq3K8tWCpftw9axkH2rcxjH/dGtGM0=
+    sargunv@fw-laptop
   sargunv-surface-ed25519: >-
     ssh-ed25519
     AAAAC3NzaC1lZDI1NTE5AAAAIAAa6toZmCCLEJAETQZob07dQMXx/7baXDvo9tTEFggu
