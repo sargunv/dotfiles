@@ -17,6 +17,7 @@ lockfile_mode = "merge"
 "aqua:jdx/hk" = "2.12.0"
 "aqua:jdx/jactionlint" = "2.6.0"
 "aqua:dprint/dprint" = "0.64.3"
+"aqua:koalaman/shellcheck" = "0.11.0"
 
 [hooks]
 postinstall = ["hk install --mise --quiet"]
