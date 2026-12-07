@@ -107,6 +107,10 @@ for (const os of ["windows", "darwin", "linux"]) {
       os === "windows",
     );
     assert.equal(
+      paths.includes(".local/bin/cliproxyapi-key.cmd"),
+      os === "windows",
+    );
+    assert.equal(
       paths.includes(".config/powershell/profile.ps1"),
       os === "windows",
     );
@@ -196,32 +200,54 @@ for (const os of ["windows", "darwin", "linux"]) {
     assert.equal(
       claude.apiKeyHelper,
       os === "windows"
-        ? "litellm-key.cmd"
-        : `cat ${JSON.stringify(join(home, ".config/litellm/api-key"))}`,
+        ? "cliproxyapi-key.cmd"
+        : `cat ${JSON.stringify(join(home, ".config/cliproxyapi/agent-api-key"))}`,
     );
+    assert.equal(
+      claude.env.ANTHROPIC_BASE_URL,
+      "https://litellm.home.sargunv.dev/cliproxyapi",
+    );
+    const litellmKeyCommand =
+      os === "windows"
+        ? "litellm-key.cmd"
+        : `cat ${JSON.stringify(join(home, ".config/litellm/api-key"))}`;
     const codex = parse(
       render("dot_codex/modify_config.toml", os, 'model = "saved-model"'),
       "Toml",
       os,
     );
     assert.equal(codex.model, "saved-model");
-    const auth = codex.model_providers.litellm.auth;
-    assert.equal(auth.command, os === "windows" ? "pwsh" : "/bin/cat");
-    if (os === "windows")
-      assert.deepEqual(auth.args, [
-        "-NoProfile",
-        "-File",
-        join(home, ".local/bin/litellm-key.ps1"),
-      ]);
+    assert.equal(codex.model_provider, "cliproxyapi");
+    assert.equal(
+      codex.model_providers.cliproxyapi.base_url,
+      "https://litellm.home.sargunv.dev/cliproxyapi/v1",
+    );
+    for (const [provider, key, script] of [
+      ["litellm", ".config/litellm/api-key", "litellm-key.ps1"],
+      [
+        "cliproxyapi",
+        ".config/cliproxyapi/agent-api-key",
+        "cliproxyapi-key.ps1",
+      ],
+    ]) {
+      const auth = codex.model_providers[provider].auth;
+      assert.equal(auth.command, os === "windows" ? "pwsh" : "/bin/cat");
+      assert.deepEqual(
+        auth.args,
+        os === "windows"
+          ? ["-NoProfile", "-File", join(home, ".local/bin", script)]
+          : [join(home, key)],
+      );
+    }
     const omp = parse(
       render("dot_omp/private_agent/modify_models.yml", os),
       "Yaml",
       os,
     );
-    assert.equal(omp.providers.openai.apiKey, `!${claude.apiKeyHelper}`);
+    assert.equal(omp.providers.openai.apiKey, `!${litellmKeyCommand}`);
     const grok = parse(render("dot_grok/modify_config.toml", os), "Toml", os);
     if (os === "windows")
-      assert.equal(grok.auth.auth_provider_command, claude.apiKeyHelper);
+      assert.equal(grok.auth.auth_provider_command, litellmKeyCommand);
   });
 }
 
