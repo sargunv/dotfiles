@@ -140,6 +140,25 @@ uses the shared Starship config directly. Windows ARM64 uses Zulu Java 25.
 zsh, tmux, Atuin shell integration, Ghostty, and the hardware-backed macOS/Linux
 SSH setup remain platform-specific.
 
+To accept SSH logins from the mesh, enable the OpenSSH server from an elevated
+PowerShell. For administrator accounts, sshd reads only
+`C:\ProgramData\ssh\administrators_authorized_keys` unless `sshd_config` adds
+the `~\.ssh\authorized_keys` that chezmoi manages:
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+Set-Service sshd -StartupType Automatic
+$config = "$env:ProgramData\ssh\sshd_config"
+Start-Service sshd # Creates the default sshd_config.
+(Get-Content $config) -replace '^(\s*AuthorizedKeysFile __PROGRAMDATA__/ssh/administrators_authorized_keys)$', '$1 .ssh/authorized_keys' |
+  Set-Content $config
+sshd -t
+Restart-Service sshd
+```
+
+WinGet's PowerShell 7 package installs as an app with a versioned path, so keep
+sshd's default shell and run `pwsh` explicitly.
+
 ### macOS and Linux
 
 On macOS, install Homebrew first:
