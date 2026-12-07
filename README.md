@@ -159,6 +159,13 @@ Restart-Service sshd
 WinGet's PowerShell 7 package installs as an app with a versioned path, so keep
 sshd's default shell and run `pwsh` explicitly.
 
+Defender's real-time scanning slows builds in projects, T3 worktrees, and
+toolchain caches. Exclude them once from an elevated PowerShell:
+
+```powershell
+~/.local/bin/add-defender-exclusions.ps1
+```
+
 ### macOS and Linux
 
 On macOS, install Homebrew first:
