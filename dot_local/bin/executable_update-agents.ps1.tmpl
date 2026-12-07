@@ -21,7 +21,7 @@ try {
     if ($LASTEXITCODE -ne 0) { Write-Warning "mise prune exited with $LASTEXITCODE." }
 
     if (Get-Command cargo-sweep -ErrorAction SilentlyContinue) {
-      foreach ($dir in @((Join-Path $HOME '.t3/worktrees'), (Join-Path $HOME 'Projects'), 'D:\')) {
+      foreach ($dir in @((Join-Path $HOME '.t3/worktrees'), (Join-Path $HOME 'Projects'))) {
         if (Test-Path -LiteralPath $dir) {
           Write-Host "Sweeping Rust artifacts in $dir..."
           cargo-sweep sweep --time 2 --recursive $dir
