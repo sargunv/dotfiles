@@ -5,5 +5,5 @@
 {{- $config = $config | setValueAtPath "defaultProvider" "openai" -}}
 {{- $config = $config | setValueAtPath "defaultModel" .ai.openai.defaultModel -}}
 {{- end -}}
-{{- $config = $config | setValueAtPath "enabledModels" (list "openai/*" "opencode-go/*" "xai/*") -}}
+{{- $config = $config | setValueAtPath "enabledModels" (list "openai/*" "opencode-go/*") -}}
 {{ $config | toPrettyJson }}

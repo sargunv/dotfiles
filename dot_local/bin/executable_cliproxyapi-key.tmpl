@@ -1,0 +1,3 @@
+#!/bin/sh
+# Prints the CLIProxyAPI agent key for tools that take a credential command.
+exec cat {{ joinPath .chezmoi.homeDir .ai.cliproxyapi.keyFile | quote }}

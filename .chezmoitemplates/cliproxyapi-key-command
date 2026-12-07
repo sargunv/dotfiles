@@ -1,0 +1,5 @@
+{{- if eq .chezmoi.os "windows" -}}
+cliproxyapi-key.cmd
+{{- else -}}
+cat {{ joinPath .chezmoi.homeDir .ai.cliproxyapi.keyFile | quote }}
+{{- end -}}

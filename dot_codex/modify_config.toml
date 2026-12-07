@@ -1,14 +1,21 @@
 # chezmoi:modify-template
-{{/* Merge the provider and permissions; Codex owns the other settings, and its
-     built-in default model already follows the newest Sol. */}}
+{{/* Merge the providers and permissions; Codex owns the other settings, and its
+     built-in default model already follows the newest Sol. Codex uses
+     CLIProxyAPI; LiteLLM stays defined for `-c model_provider="litellm"`. */}}
 {{- $config := .chezmoi.stdin | fromToml -}}
 {{- $config = $config | setValueAtPath "approval_policy" "never" -}}
 {{- $config = $config | setValueAtPath "sandbox_mode" "danger-full-access" -}}
-{{- $config = $config | setValueAtPath "model_provider" "litellm" -}}
+{{- $config = $config | setValueAtPath "model_provider" "cliproxyapi" -}}
 {{- $auth := dict "command" "/bin/cat" "args" (list (joinPath .chezmoi.homeDir .ai.keyFile)) -}}
 {{- if eq .chezmoi.os "windows" -}}
 {{- $auth = dict "command" "pwsh" "args" (list "-NoProfile" "-File" (joinPath .chezmoi.homeDir ".local/bin/litellm-key.ps1")) -}}
 {{- end -}}
 {{- $provider := dict "name" "LiteLLM" "base_url" (printf "%s/v1" .ai.origin) "wire_api" "responses" "supports_websockets" false "auth" $auth -}}
 {{- $config = $config | setValueAtPath "model_providers.litellm" $provider -}}
+{{- $cpaAuth := dict "command" "/bin/cat" "args" (list (joinPath .chezmoi.homeDir .ai.cliproxyapi.keyFile)) -}}
+{{- if eq .chezmoi.os "windows" -}}
+{{- $cpaAuth = dict "command" "pwsh" "args" (list "-NoProfile" "-File" (joinPath .chezmoi.homeDir ".local/bin/cliproxyapi-key.ps1")) -}}
+{{- end -}}
+{{- $cpa := dict "name" "CLIProxyAPI" "base_url" (printf "%s/v1" .ai.cliproxyapi.baseUrl) "wire_api" "responses" "supports_websockets" false "auth" $cpaAuth -}}
+{{- $config = $config | setValueAtPath "model_providers.cliproxyapi" $cpa -}}
 {{ $config | toToml }}

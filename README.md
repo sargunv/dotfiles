@@ -4,8 +4,16 @@ Personal dotfiles managed with chezmoi.
 
 ## AI gateway
 
-Coding agents use the LiteLLM gateway. Save its key on each machine; chezmoi
-does not manage it:
+Claude Code, Codex and Grok Build call CLIProxyAPI, which holds the Claude, Grok
+and ChatGPT subscriptions, under the LiteLLM origin. Pi, oh-my-pi, OpenCode and
+other tools use the LiteLLM gateway for ChatGPT and OpenCode models. Save both
+keys on each machine; chezmoi does not manage them:
+
+```sh
+install -d -m 700 ~/.config/cliproxyapi
+install -m 600 /dev/null ~/.config/cliproxyapi/agent-api-key
+$EDITOR ~/.config/cliproxyapi/agent-api-key
+```
 
 ```sh
 install -d -m 700 ~/.config/litellm
@@ -13,9 +21,11 @@ install -m 600 /dev/null ~/.config/litellm/api-key
 $EDITOR ~/.config/litellm/api-key
 ```
 
-On Windows, create the same file from PowerShell:
+On Windows, create the same files from PowerShell:
 
 ```powershell
+New-Item -ItemType Directory -Path "$HOME/.config/cliproxyapi" -Force
+notepad "$HOME/.config/cliproxyapi/agent-api-key"
 New-Item -ItemType Directory -Path "$HOME/.config/litellm" -Force
 notepad "$HOME/.config/litellm/api-key"
 ```
@@ -30,7 +40,7 @@ claude-direct --continue
 
 They use the provider's normal authentication, such as your existing ChatGPT or
 Claude login. Arguments pass through to the CLI. Regular `codex` and `claude`
-launches keep using the gateway.
+launches keep using CLIProxyAPI.
 
 ## Age key
 

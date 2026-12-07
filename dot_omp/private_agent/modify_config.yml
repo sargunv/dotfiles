@@ -8,5 +8,5 @@
 {{- $config = $config | setValueAtPath (printf "modelRoles.%s" $role) $model -}}
 {{- end -}}
 {{- end -}}
-{{- $config = $config | setValueAtPath "enabledModels" (list "openai/*" "opencode-go/*" "xai/*") -}}
+{{- $config = $config | setValueAtPath "enabledModels" (list "openai/*" "opencode-go/*") -}}
 {{ $config | toYaml }}
