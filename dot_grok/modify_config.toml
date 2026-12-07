@@ -1,25 +1,29 @@
 # chezmoi:modify-template
 {{/* Merge gateway routing and approvals; Grok owns its other settings. */}}
 {{- $config := .chezmoi.stdin | default "" | fromToml -}}
-{{- $gateway := printf "%s/v1" .ai.origin -}}
-{{- /* A gateway team allowed only the Grok subscription lists just its models. */ -}}
+{{- $gateway := printf "%s/v1" .ai.cliproxyapi.baseUrl -}}
+{{- /* CLIProxyAPI lists every provider's models; Grok Build offers them all. */ -}}
 {{- $config = $config | setValueAtPath "endpoints.models_base_url" $gateway -}}
-{{- $config = $config | setValueAtPath "endpoints.models_list_url" (printf "%s/models?team_id=%s" $gateway .ai.grok.catalogTeamId) -}}
+{{- $config = $config | setValueAtPath "endpoints.models_list_url" (printf "%s/models" $gateway) -}}
 {{- /* Grok sends its auth token to these xAI services too; keep the key at the gateway. */ -}}
 {{- range $endpoint := list "cli_chat_proxy_base_url" "xai_api_base_url" "feedback_base_url" "trace_upload_url" -}}
 {{- $config = $config | setValueAtPath (printf "endpoints.%s" $endpoint) $gateway -}}
 {{- end -}}
 {{- $config = $config | setValueAtPath "features.feedback" false -}}
 {{- $config = $config | setValueAtPath "features.telemetry" "off" -}}
-{{- $config = $config | setValueAtPath "auth.auth_provider_command" (joinPath .chezmoi.homeDir ".local/bin/litellm-key") -}}
+{{- $config = $config | setValueAtPath "auth.auth_provider_command" (joinPath .chezmoi.homeDir ".local/bin/cliproxyapi-key") -}}
 {{- if eq .chezmoi.os "windows" -}}
-{{- $config = $config | setValueAtPath "auth.auth_provider_command" (includeTemplate "litellm-key-command" .) -}}
+{{- $config = $config | setValueAtPath "auth.auth_provider_command" (includeTemplate "cliproxyapi-key-command" .) -}}
 {{- end -}}
-{{- $config = $config | setValueAtPath "auth.auth_provider_label" "LiteLLM" -}}
+{{- $config = $config | setValueAtPath "auth.auth_provider_label" "CLIProxyAPI" -}}
 {{- /* Like the other agents: no tool approval prompts (its sandbox is off by default). */ -}}
 {{- $config = $config | setValueAtPath "ui.permission_mode" "always-approve" -}}
 {{- /* A starting model; Grok saves the model picked with /model here. */ -}}
-{{- if not (dig "models" "default" "" $config) -}}
-{{- $config = $config | setValueAtPath "models.default" (printf "grok/%s" .ai.grok.defaultModel) -}}
+{{- $saved := dig "models" "default" "" $config -}}
+{{- if not $saved -}}
+{{- $config = $config | setValueAtPath "models.default" .ai.grok.defaultModel -}}
+{{- else if hasPrefix "grok/" $saved -}}
+{{- /* LiteLLM's grok/ route prefix; CLIProxyAPI serves native model IDs. */ -}}
+{{- $config = $config | setValueAtPath "models.default" (trimPrefix "grok/" $saved) -}}
 {{- end -}}
 {{ $config | toToml }}

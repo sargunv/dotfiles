@@ -57,6 +57,7 @@ dprint.jsonc
 .config/atuin
 .config/atuin/**
 .local/bin/git-ssh-sign
+.local/bin/cliproxyapi-key
 .local/bin/litellm-key
 .local/bin/load-yubikey
 .local/bin/update-agents.sh

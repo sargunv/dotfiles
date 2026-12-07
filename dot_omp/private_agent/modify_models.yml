@@ -1,10 +1,14 @@
 # chezmoi:modify-template
-{{/* Route OMP's own OpenAI, OpenCode Go and xAI providers through the gateway.
+{{/* Route OMP's own OpenAI and OpenCode Go providers through the gateway.
      OMP reads this before resolving any model; extension providers register
      later (can1357/oh-my-pi#12427), so they only choose the models listed. */}}
 {{- $config := .chezmoi.stdin | default "{}" | fromYaml -}}
 {{- $apiKey := printf "!%s" (includeTemplate "litellm-key-command" .) -}}
-{{- range $provider := list "openai" "opencode-go" "xai" -}}
+{{- /* LiteLLM no longer routes Grok; drop the provider earlier applies added. */ -}}
+{{- if kindIs "map" (get $config "providers") -}}
+{{- $_ := unset (get $config "providers") "xai" -}}
+{{- end -}}
+{{- range $provider := list "openai" "opencode-go" -}}
 {{- $config = $config | setValueAtPath (printf "providers.%s.baseUrl" $provider) (printf "%s/v1" $.ai.origin) -}}
 {{- $config = $config | setValueAtPath (printf "providers.%s.apiKey" $provider) $apiKey -}}
 {{- end -}}

@@ -1,9 +1,10 @@
 // Shared by the OpenCode, Pi and oh-my-pi LiteLLM integrations. They keep each
-// harness's own OpenAI, OpenCode Go and xAI models and only offer the ones
-// LiteLLM routes. LiteLLM serves Go models under a route prefix.
+// harness's own OpenAI and OpenCode Go models and only offer the ones LiteLLM
+// routes. LiteLLM serves Go models under a route prefix. Grok goes through
+// CLIProxyAPI, which only Grok Build uses.
 import { readFileSync } from "node:fs";
 
-export const providers = ["openai", "opencode-go", "xai"];
+export const providers = ["openai", "opencode-go"];
 // Protocols LiteLLM serves these providers' chat models over. It has no
 // Google route, and can't serve OpenAI's Decisions or image APIs from the
 // ChatGPT subscription.

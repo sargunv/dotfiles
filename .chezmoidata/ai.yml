@@ -1,7 +1,7 @@
 ai:
   origin: https://litellm.home.sargunv.dev
   keyFile: .config/litellm/api-key
-  # Claude Code and Codex call CLIProxyAPI directly. The route shares the
+  # Claude Code, Codex and Grok Build call CLIProxyAPI directly. The route shares the
   # gateway's origin, so T3 Code applies the CPA hub's limits to their threads.
   cliproxyapi:
     baseUrl: https://litellm.home.sargunv.dev/cliproxyapi
@@ -15,5 +15,3 @@ ai:
   grok:
     # Newest Grok; seeds Grok Build's model where none is saved.
     defaultModel: grok-4.7
-    # LiteLLM team allowed only grok-subscription; its model list is Grok Build's.
-    catalogTeamId: 6f09437b-ad63-4f49-b697-896fcd1357ce

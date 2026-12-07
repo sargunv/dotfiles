@@ -246,8 +246,27 @@ for (const os of ["windows", "darwin", "linux"]) {
     );
     assert.equal(omp.providers.openai.apiKey, `!${litellmKeyCommand}`);
     const grok = parse(render("dot_grok/modify_config.toml", os), "Toml", os);
-    if (os === "windows")
-      assert.equal(grok.auth.auth_provider_command, litellmKeyCommand);
+    assert.equal(
+      grok.auth.auth_provider_command,
+      os === "windows"
+        ? claude.apiKeyHelper
+        : join(home, ".local/bin/cliproxyapi-key"),
+    );
+    assert.equal(
+      grok.endpoints.models_list_url,
+      "https://litellm.home.sargunv.dev/cliproxyapi/v1/models",
+    );
+    assert.equal(grok.models.default, "grok-4.7");
+    const savedGrok = parse(
+      render(
+        "dot_grok/modify_config.toml",
+        os,
+        '[models]\ndefault = "grok/grok-4.6"',
+      ),
+      "Toml",
+      os,
+    );
+    assert.equal(savedGrok.models.default, "grok-4.6");
   });
 }
 

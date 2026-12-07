@@ -4,9 +4,10 @@ Personal dotfiles managed with chezmoi.
 
 ## AI gateway
 
-Claude Code and Codex call CLIProxyAPI directly, under the LiteLLM origin. Other
-coding agents use the LiteLLM gateway. Save both keys on each machine; chezmoi
-does not manage them:
+Claude Code, Codex and Grok Build call CLIProxyAPI, which holds the Claude, Grok
+and ChatGPT subscriptions, under the LiteLLM origin. Pi, oh-my-pi, OpenCode and
+other tools use the LiteLLM gateway for ChatGPT and OpenCode models. Save both
+keys on each machine; chezmoi does not manage them:
 
 ```sh
 install -d -m 700 ~/.config/cliproxyapi
