@@ -63,7 +63,12 @@ function chezmoi(
           arch: "arm64",
           homeDir: home,
           uid: "1000",
-          osRelease: os === "linux" ? { id: distribution, idLike } : { id: "" },
+          // Deep-merge keeps the host ID_LIKE unless we override it. Empty
+          // string is Fedora; Ubuntu derivatives pass "ubuntu debian".
+          osRelease:
+            os === "linux"
+              ? { id: distribution, idLike: idLike ?? "" }
+              : { id: "" },
         },
       }),
       ...args,
