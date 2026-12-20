@@ -1,11 +1,14 @@
 # chezmoi:modify-template
-{{/* Merge the providers and permissions; Codex owns the other settings, and its
-     built-in default model already follows the newest Sol. Codex uses
-     CLIProxyAPI; LiteLLM stays defined for `-c model_provider="litellm"`. */}}
+{{/* Codex owns the remaining settings, including the model. Keep LiteLLM
+     available for `-c model_provider="litellm"`. */}}
 {{- $config := .chezmoi.stdin | fromToml -}}
 {{- $config = $config | setValueAtPath "approval_policy" "never" -}}
 {{- $config = $config | setValueAtPath "sandbox_mode" "danger-full-access" -}}
 {{- $config = $config | setValueAtPath "model_provider" "cliproxyapi" -}}
+{{/* Use the existing gh login. The GitHub plugin and ChatGPT connector
+     have separate authentication from the CLI. */}}
+{{- $config = $config | setValueAtPath "plugins.github@openai-curated.enabled" false -}}
+{{- $config = $config | setValueAtPath "apps.connector_76869538009648d5b282a4bb21c3d157.enabled" false -}}
 {{- $auth := dict "command" "/bin/cat" "args" (list (joinPath .chezmoi.homeDir .ai.keyFile)) -}}
 {{- if eq .chezmoi.os "windows" -}}
 {{- $auth = dict "command" "pwsh" "args" (list "-NoProfile" "-File" (joinPath .chezmoi.homeDir ".local/bin/litellm-key.ps1")) -}}
