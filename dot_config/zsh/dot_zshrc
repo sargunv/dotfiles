@@ -81,6 +81,7 @@ _zsh_cache_completion chezmoi chezmoi completion zsh
 _zsh_cache_completion codex codex completion zsh
 _zsh_cache_completion dprint dprint completions zsh
 _zsh_cache_completion hk hk completion zsh
+_zsh_cache_completion kache kache completions zsh
 _zsh_cache_completion lazygit lazygit completion zsh
 _zsh_cache_completion opencode opencode completion zsh
 _zsh_cache_completion rustup rustup completions zsh

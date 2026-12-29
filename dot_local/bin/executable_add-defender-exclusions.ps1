@@ -23,7 +23,7 @@ $paths = @(
   (Join-Path $env:LOCALAPPDATA 'go-build')
   (Join-Path $env:LOCALAPPDATA 'kotlin')
   (Join-Path $env:LOCALAPPDATA 'mise')
-  (Join-Path $env:LOCALAPPDATA 'Mozilla\sccache')
+  (Join-Path $env:LOCALAPPDATA 'kache')
   (Join-Path $env:LOCALAPPDATA 'npm-cache')
   (Join-Path $env:LOCALAPPDATA 'NuGet')
   (Join-Path $env:LOCALAPPDATA 'pip')

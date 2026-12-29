@@ -131,9 +131,9 @@ up on missed runs, and writes logs under
 `%LOCALAPPDATA%/chezmoi/logs/update-agents.log`. Run `update-agents.ps1` to
 update manually. WinGet owns updates to mise and the other WinGet packages.
 
-Neovim, LazyGit, sccache, and tealdeer receive copies of the shared configs in
-their Windows AppData locations. Neovim's optional native Telescope sorter is
-disabled on Windows; Treesitter parsers still need a C compiler. The custom
+Neovim, LazyGit, and tealdeer receive copies of the shared configs in their
+Windows AppData locations. Neovim's optional native Telescope sorter is disabled
+on Windows; Treesitter parsers still need a C compiler. The custom
 `starship-multi-config` binary currently has no Windows release, so PowerShell
 uses the shared Starship config directly. Windows ARM64 uses Zulu Java 25.
 
