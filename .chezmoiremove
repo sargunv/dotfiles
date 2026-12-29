@@ -6,8 +6,3 @@
 .agents/skills/babysit-pr/scripts/NOTICE
 .agents/skills/babysit-pr/scripts/gh_pr_watch.py
 .agents/skills/babysit-pr/scripts/test_gh_pr_watch.py
-
-# Leftovers from sccache, now replaced by kache.
-.config/sccache/config
-Library/Application Support/Mozilla.sccache/config
-AppData/Roaming/Mozilla/sccache/config/config
