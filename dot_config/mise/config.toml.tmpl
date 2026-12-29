@@ -47,3 +47,9 @@ exclude = ["bash"]
 {{ if ne .chezmoi.os "windows" -}}
 "github:sargunv/starship-multi-config" = "latest"
 {{ end -}}
+{{ if has (printf "%s-%s" .chezmoi.os .chezmoi.arch) .blood_platforms -}}
+blood = "latest"
+{{ if eq .chezmoi.os "linux" -}}
+clang = "latest"
+{{ end -}}
+{{ end -}}

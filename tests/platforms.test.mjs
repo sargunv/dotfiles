@@ -40,8 +40,7 @@ function chezmoi(
   os,
   args,
   input = "",
-  distribution = "ubuntu",
-  idLike = undefined,
+  { arch = "arm64", distribution = "ubuntu", idLike = "" } = {},
 ) {
   return run(
     process.env.CHEZMOI || "chezmoi",
@@ -60,7 +59,7 @@ function chezmoi(
       JSON.stringify({
         chezmoi: {
           os,
-          arch: "arm64",
+          arch,
           homeDir: home,
           uid: "1000",
           osRelease: os === "linux" ? { id: distribution, idLike } : { id: "" },
@@ -72,11 +71,12 @@ function chezmoi(
   );
 }
 
-function render(source, os = "windows", input = "") {
+function render(source, os = "windows", input = "", arch = "arm64") {
   return chezmoi(
     os,
     ["execute-template", "--with-stdin", "--file", join(repository, source)],
     input,
+    { arch },
   ).replace(/^# chezmoi:modify-template\r?\n/, "");
 }
 
@@ -187,6 +187,40 @@ for (const os of ["windows", "darwin", "linux"]) {
     ]);
   });
 
+  for (const arch of ["amd64", "arm64"]) {
+    test(`${os} ${arch} selects Blood and its bundled skill together`, () => {
+      const supported =
+        os === "linux" ||
+        (os === "darwin" ? arch === "arm64" : arch === "amd64");
+      const { tools } = parse(
+        render("dot_config/mise/config.toml.tmpl", os, "", arch),
+        "Toml",
+        os,
+      );
+      assert.equal(Boolean(tools.blood), supported);
+      assert.equal(Boolean(tools.clang), os === "linux");
+      const managed = chezmoi(os, ["managed", "--exclude", "externals"], "", {
+        arch,
+      });
+      assert.equal(
+        managed.split(/\r?\n/).includes(".agents/skills/blood"),
+        supported && os !== "windows",
+      );
+      if (os === "windows") {
+        const installer = render(
+          ".chezmoiscripts/exact_windows/run_onchange_after_15-install-mise-tools.ps1.tmpl",
+          os,
+          "",
+          arch,
+        );
+        assert.equal(
+          installer.includes(String.raw`share\blood\skill`),
+          supported,
+        );
+      }
+    });
+  }
+
   test(`${os} agent settings merge preferences and render valid gateway commands`, () => {
     const claude = JSON.parse(
       render(
@@ -271,24 +305,18 @@ for (const os of ["windows", "darwin", "linux"]) {
 }
 
 test("Fedora selects dnf instead of apt", () => {
-  const managed = chezmoi(
-    "linux",
-    ["managed", "--exclude", "externals"],
-    "",
-    "fedora",
-  );
+  const managed = chezmoi("linux", ["managed", "--exclude", "externals"], "", {
+    distribution: "fedora",
+  });
   assert.match(managed, /install-dnf-packages/);
   assert.doesNotMatch(managed, /install-apt-packages/);
 });
 
 test("Ubuntu derivatives select apt through ID_LIKE", () => {
-  const managed = chezmoi(
-    "linux",
-    ["managed", "--exclude", "externals"],
-    "",
-    "linuxmint",
-    "ubuntu debian",
-  );
+  const managed = chezmoi("linux", ["managed", "--exclude", "externals"], "", {
+    distribution: "linuxmint",
+    idLike: "ubuntu debian",
+  });
   assert.match(managed, /install-apt-packages/);
   assert.doesNotMatch(managed, /install-dnf-packages/);
 });

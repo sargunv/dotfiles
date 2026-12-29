@@ -77,3 +77,7 @@ AppData/**
 Library
 Library/**
 {{ end }}
+
+{{ if or (eq .chezmoi.os "windows") (not (has (printf "%s-%s" .chezmoi.os .chezmoi.arch) .blood_platforms)) }}
+.agents/skills/blood
+{{ end }}

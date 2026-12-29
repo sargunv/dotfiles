@@ -5,3 +5,11 @@ $ErrorActionPreference = 'Stop'
 
 mise install --yes
 if ($LASTEXITCODE -ne 0) { throw "mise install failed (exit $LASTEXITCODE)." }
+{{ if has (printf "windows-%s" .chezmoi.arch) .blood_platforms }}
+# Windows needs the target to exist when creating a directory link.
+$skill = Join-Path $HOME '.agents\skills\blood'
+if (-not (Test-Path -LiteralPath $skill)) {
+  $target = Join-Path $env:LOCALAPPDATA 'mise\installs\blood\global\share\blood\skill'
+  New-Item -ItemType Junction -Path $skill -Target $target | Out-Null
+}
+{{ end -}}
