@@ -38,8 +38,6 @@ dprint.jsonc
 {{ if ne .chezmoi.os "linux" }}
 .chezmoiscripts/linux
 .chezmoiscripts/linux/**
-.config/sccache
-.config/sccache/**
 .config/systemd
 .config/systemd/**
 .local/bin/setup-tpm-key

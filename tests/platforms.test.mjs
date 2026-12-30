@@ -178,6 +178,7 @@ for (const os of ["windows", "darwin", "linux"]) {
       "Toml",
       os,
     );
+    assert.equal(mise.tools["github:kunobi-ninja/kache"], "latest");
     assert.equal(
       Boolean(mise.tools["github:sargunv/starship-multi-config"]),
       os !== "windows",
@@ -185,6 +186,16 @@ for (const os of ["windows", "darwin", "linux"]) {
     assert.deepEqual(mise.settings.lockfile_platforms, [
       `${os === "darwin" ? "macos" : os}-arm64`,
     ]);
+
+    assert.ok(paths.includes(".config/kache/config.toml"));
+    const cargo = parse(render("dot_cargo/config.toml.tmpl", os), "Toml", os);
+    assert.equal(cargo.build["rustc-wrapper"], "kache");
+    assert.equal(cargo.env.CC_KNOWN_WRAPPER_CUSTOM, "kache");
+    assert.equal(cargo.env.HOST_CC, os === "windows" ? undefined : "kache cc");
+    assert.equal(
+      cargo.env.HOST_CXX,
+      os === "windows" ? undefined : "kache c++",
+    );
   });
 
   for (const arch of ["amd64", "arm64"]) {

@@ -1,0 +1,11 @@
+# Every Rust build on this machine shares one compiler cache, so worktrees
+# reuse each other's dependency builds.
+[build]
+rustc-wrapper = "kache"
+
+[env]
+{{ if ne .chezmoi.os "windows" -}}
+HOST_CC = "kache cc"
+HOST_CXX = "kache c++"
+{{ end -}}
+CC_KNOWN_WRAPPER_CUSTOM = "kache"
