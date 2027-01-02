@@ -320,42 +320,6 @@ checksums are current. WASM plugins ignore external config like `.prettierrc` â€
 put all necessary settings in `dprint.jsonc`, though it's usually best to stick
 close to defaults.
 
-## Editor config
-
-Wire dprint in editors so format-on-save matches `hk fix` and CI. Commit
-`.vscode/settings.json` and `.zed/settings.json` on owned repos; use user-level
-settings on third-party repos.
-
-Install the
-[dprint extension](https://marketplace.visualstudio.com/items?itemName=dprint.dprint)
-(`dprint.dprint`) in VS Code or Cursor:
-
-```json
-{
-  "editor.formatOnSave": true,
-  "editor.defaultFormatter": "dprint.dprint",
-  "json.schemaDownload.trustedDomains": {
-    "https://dprint.dev": true
-  }
-}
-```
-
-In Zed, use an
-[external formatter](https://zed.dev/docs/languages#external-formatter) via mise
-so the editor runs the pinned dprint from `mise.toml`:
-
-```json
-{
-  "format_on_save": "on",
-  "formatter": {
-    "external": {
-      "command": "mise",
-      "arguments": ["x", "--", "dprint", "fmt", "--stdin", "{buffer_path}"]
-    }
-  }
-}
-```
-
 ## AGENTS.md
 
 Every owned repo gets a root `AGENTS.md` with agent context for the project.
