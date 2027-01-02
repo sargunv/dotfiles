@@ -126,7 +126,7 @@ mise settings set --local pin true
 mise settings set --local lockfile true
 mise settings set --local lockfile_mode merge
 mise trust -y
-mise use --pin aqua:jdx/hk@latest aqua:jdx/jactionlint@latest aqua:dprint/dprint@latest
+mise use --pin aqua:jdx/hk@latest aqua:jdx/arbitre@latest aqua:dprint/dprint@latest
 ```
 
 2. Add language tools from the references with the same command shape:
@@ -167,11 +167,11 @@ auto = true
 mise x -- hk init
 ```
 
-Replace the generated steps with the baseline dprint step,
-`Builtins.jactionlint`, and the language-specific steps from the references.
-Commit `.github/jactionlint.yaml` with `profile: correctness`. Keep the `hk.pkl`
-`amends` URL matched to the pinned hk version in `mise.toml`. Hk includes the
-Pkl runtime for its configuration; do not pin `aqua:apple/pkl` just for hk.
+Replace the generated steps with the baseline dprint step, `Builtins.arbitre`,
+and the language-specific steps from the references. Commit
+`.github/arbitre.yaml` with `profile: correctness`. Keep the `hk.pkl` `amends`
+URL matched to the pinned hk version in `mise.toml`. Hk includes the Pkl runtime
+for its configuration; do not pin `aqua:apple/pkl` just for hk.
 
 Top-level `steps` materializes `check`, `fix`, and `pre-commit`. Use explicit
 `hooks` only when a hook needs a different set (for example slow linters on
@@ -185,13 +185,13 @@ import "package://github.com/jdx/hk/releases/download/vX.Y.Z/hk@X.Y.Z#/Builtins.
 
 steps {
   ["dprint"] = Builtins.dprint
-  ["jactionlint"] = Builtins.jactionlint
+  ["arbitre"] = Builtins.arbitre
   // …language-specific steps — see extension references
 }
 ```
 
 ```yaml
-# .github/jactionlint.yaml
+# .github/arbitre.yaml
 profile: correctness
 ```
 
@@ -311,9 +311,9 @@ does not format (ruff, gofumpt, ktfmt, clang-format, and so on).
 Adopt a formatter's current defaults rather than pinning an older style. Exclude
 generated files from dprint. Gitignored files are excluded by default.
 
-Linters stay as hk steps (`Builtins.jactionlint`, ruff check, shellcheck,
-detekt, and so on) and must not run a second formatter on dprint-owned files —
-no `ruff format`, no hk `ryl_format`/`yamlfmt`.
+Linters stay as hk steps (`Builtins.arbitre`, ruff check, shellcheck, detekt,
+and so on) and must not run a second formatter on dprint-owned files — no
+`ruff format`, no hk `ryl_format`/`yamlfmt`.
 
 Dprint plugin entries should come from `dprint config add` so versions and
 checksums are current. WASM plugins ignore external config like `.prettierrc` —
