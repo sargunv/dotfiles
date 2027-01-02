@@ -15,7 +15,7 @@ lockfile_mode = "merge"
 
 [tools]
 "aqua:jdx/hk" = "2.19.0"
-"aqua:jdx/jactionlint" = "2.7.2"
+"aqua:jdx/arbitre" = "3.3.0"
 "aqua:dprint/dprint" = "0.67.2"
 "aqua:koalaman/shellcheck" = "0.12.0"
 
